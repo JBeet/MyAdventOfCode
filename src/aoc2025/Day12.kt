@@ -53,11 +53,8 @@ data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
 
         init {
             orientations.forEach { positions ->
-                check(positions.any { it.row == 0 } && positions.any { it.column == 0 }) {
+                check(positions.any { it.row == 0 && it.column == 0 }) {
                     "positions should start at column zero and row zero: $positions"
-                }
-                check(positions.none { it.row < 0 } && positions.none { it.column < 0 }) {
-                    "positions should not have negative offset: $positions"
                 }
             }
         }
@@ -78,7 +75,12 @@ data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
                 }
             }
 
-            private fun FilledCharGrid.positions(): List<Position> = nonEmptyCells.map { it.first }.toList()
+            private fun FilledCharGrid.positions(): List<Position> {
+                val filledCells = nonEmptyCells.map { it.first }.toList()
+                check(filledCells.any { it.row == 0 })
+                val diff = filledCells.filter { it.row == 0 }.minBy { it.column }
+                return filledCells.map { it - diff }
+            }
         }
     }
 
@@ -232,23 +234,28 @@ sealed class Puzzle12Solver(val puzzle: Puzzle12, val regionIndex: Int) {
     open val shapes: Collection<Shape> = emptySet()
     abstract fun currentQuantity(shape: Shape): Int
     abstract fun originalQuantity(shape: Shape): Int
-    val width: Int get() = region.width
-    val height: Int get() = region.length
+    abstract val width: Int
+    abstract val height: Int
     open fun color(position: Position): Color = Color.Gray
 
     class StartRegion(puzzle: Puzzle12, index: Int) : Puzzle12Solver(puzzle, (index % puzzle.regions.count())) {
-        private val field = Field.create(region.length, region.width)
         private val quantitiesByShape = puzzle.shapes.withIndex().associate { (index, shape) ->
             shape to region.quantities[index]
         }.filterValues { it > 0 }
         private val initialPosition = Position(0, 0)
-        private val base = RegionStep(puzzle, regionIndex, field, quantitiesByShape)
-        private val failed = RegionFailed(base)
         override val isFinished: Boolean = false
         override val shapes: Collection<Shape> get() = quantitiesByShape.keys
+        override val width: Int get() = region.width
+        override val height: Int get() = region.length
         override fun originalQuantity(shape: Shape): Int = quantitiesByShape.getOrDefault(shape, 0)
         override fun currentQuantity(shape: Shape): Int = originalQuantity(shape)
         override fun next(): Puzzle12Solver {
+            val field = if (region.length < region.width)
+                Field.create(region.width, region.length)
+            else
+                Field.create(region.length, region.width)
+            val base = RegionStep(puzzle, regionIndex, field, quantitiesByShape)
+            val failed = RegionFailed(base)
             return StartCell(base, initialPosition, failed)
         }
     }
@@ -257,6 +264,8 @@ sealed class Puzzle12Solver(val puzzle: Puzzle12, val regionIndex: Int) {
         override val isFinished: Boolean = false
         override fun color(position: Position): Color = base.field.color(position)
         override val shapes: Collection<Shape> get() = base.quantitiesByShape.keys
+        override val width: Int get() = base.field.width
+        override val height: Int get() = base.field.height
         override fun originalQuantity(shape: Shape): Int = base.originalQuantities.getOrDefault(shape, 0)
         override fun currentQuantity(shape: Shape): Int = base.quantitiesByShape.getOrDefault(shape, 0)
     }
