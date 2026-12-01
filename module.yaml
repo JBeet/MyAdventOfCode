@@ -1,8 +1,10 @@
 product: jvm/app
 dependencies:
-  - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0
+  - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
   - $compose.ui
   - $compose.desktop.currentOs
 settings:
   compose:
     enabled: true
+  jvm:
+    mainClass: aoc2026.Day01Kt

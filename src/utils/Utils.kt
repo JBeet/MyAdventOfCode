@@ -10,6 +10,7 @@ import kotlin.io.path.readText
  */
 fun read2024(name: String) = Path("src/aoc2024/$name.txt").readText().trim()
 fun read2025(name: String) = Path("src/aoc2025/$name.txt").readText().trim()
+fun read2026(name: String) = Path("src/aoc2026/$name.txt").readText().trim()
 
 fun <T> List<T>.peek() = also { println(it) }
 fun <T> Sequence<T>.peek() = onEach { println(it) }
