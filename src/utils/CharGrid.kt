@@ -1,6 +1,8 @@
 package utils
 
 class CharGrid(private val text: String, private val empty: Char = '.') : AbstractGrid<Char>(text.calculateBounds()) {
+    constructor(text: List<String>) : this(text.joinToString("\n"))
+
     private val linePos = text.indexOf('\n')
     private val lineWidth = linePos + 1
     val height = (text.length + 1) / lineWidth

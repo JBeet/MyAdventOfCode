@@ -7,4 +7,4 @@ settings:
   compose:
     enabled: true
   jvm:
-    mainClass: aoc2026.Day02Kt
+    mainClass: aoc2026.Day03Kt
