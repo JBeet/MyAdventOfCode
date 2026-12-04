@@ -74,6 +74,8 @@ fun <E> MutableList<E>.swapIndex(indexA: Int, indexB: Int) {
     this[indexB] = temp
 }
 
+fun <E> List<E>.replace(index: Int, newItem: E): List<E> = toMutableList().also { it[index] = newItem }
+
 fun Int.concat(o: Int) = (toString() + o.toString()).toInt()
 fun Long.concat(o: Long) = (toString() + o.toString()).toLong()
 
