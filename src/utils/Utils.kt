@@ -119,8 +119,8 @@ fun <E> List<E>.combinations(): Sequence<List<E>> =
     if (isEmpty())
         sequenceOf(emptyList())
     else {
-        val (item, remainder) = headToTail()
-        remainder.combinations() + remainder.combinations().map { listOf(item) + it }
+        val combinations = tail.combinations()
+        combinations + combinations.map { listOf(head) + it }
     }
 
 fun <E> List<E>.combinationsOfSize(size: Int): Sequence<List<E>> = generateCombinationsOfSize(size, emptyList())
@@ -132,16 +132,16 @@ private fun <E> List<E>.generateCombinationsOfSize(size: Int, prefix: List<E>): 
     else if (size == this.size)
         sequenceOf(prefix + this)
     else {
-        val (item, remainder) = headToTail()
-        remainder.generateCombinationsOfSize(size, prefix) +
-                remainder.generateCombinationsOfSize(size - 1, prefix + item)
+        (val head, val tail) = this
+        tail.generateCombinationsOfSize(size, prefix) + tail.generateCombinationsOfSize(size - 1, prefix + head)
     }
 
-fun <E> List<E>.headToTail(): Pair<E, List<E>> {
-    val head = get(0)
-    val tail = subList(1, size)
-    return head to tail
-}
+val <E> Collection<E>.head: E get() = first()
+val <E> Collection<E>.tail: Collection<E> get() = this - head
+val <E> Set<E>.head: E get() = first()
+val <E> Set<E>.tail: Set<E> get() = this - head
+val <E> List<E>.head: E get() = first()
+val <E> List<E>.tail: List<E> get() = drop(1)
 
 fun <E> Collection<E>.permutations(): Sequence<List<E>> = toMutableList().generatePermutations(size - 1)
 

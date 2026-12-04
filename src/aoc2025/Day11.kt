@@ -73,7 +73,7 @@ class Day11 {
         input.lines().forEach {
             val main = it.substringBefore(": ")
             val connections = it.substringAfter(": ").split(" ")
-            devices.getOrPut(main) { Device(main, connections) }
+            devices.computeIfAbsent(main) { Device(main, connections) }
         }
         return Reactor(devices)
     }

@@ -4,6 +4,8 @@ import utils.CharGrid
 import utils.Position
 import utils.read2026
 import utils.splitBy
+import utils.head
+import utils.tail
 import kotlin.math.min
 
 
@@ -29,8 +31,7 @@ fun main() {
 
     fun part2(cells: Set<Position>): Int {
         if (cells.isEmpty()) return 0
-        val head = cells.first()
-        val tail = cells - head
+        (val head, val tail) = cells
         return tail.count { hasSquare(tail, head, it) } + part2(tail)
     }
 
