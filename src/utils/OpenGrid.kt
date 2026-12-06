@@ -26,14 +26,14 @@ open class OpenCharGrid(cells: Map<Position, Char>, final override val bounds: Z
     val height = bounds.height
     val width = bounds.width
     override fun transpose() = OpenCharGrid(transposeCells(), bounds, empty)
-    open fun rotate90() = OpenCharGrid(rotateCells90(), bounds.swap(), empty)
+    override fun rotate90() = OpenCharGrid(rotateCells90(), bounds.swap(), empty)
     fun rotateCells90(): Map<Position, Char> = rotateCells90(height)
     fun rotateCells180(): Map<Position, Char> = rotateCells180(height, width)
     fun rotateCells270(): Map<Position, Char> = rotateCells270(width)
 }
 
 open class OpenGrid<C>(
-    val cells: Map<Position, C>, protected val empty: C, bounds: Bounds = DetectBounds(cells.keys)
+    val cells: Map<Position, C>, protected val empty: C, bounds: Bounds = DetectBounds(cells.keys),
 ) : AbstractGrid<C>(bounds) {
     constructor(cells: List<List<C>>, empty: C) : this(cells.flatMapIndexed { rowIndex: Int, rowData: List<C> ->
         rowData.mapIndexedNotNull { colIndex, c -> if (c == empty) null else (Position(rowIndex, colIndex) to c) }
@@ -72,7 +72,9 @@ open class OpenGrid<C>(
 
     override fun transpose() = OpenGrid(transposeCells(), empty)
     fun transposeCells(): Map<Position, C> = cells.mapKeys { (pos, _) -> pos.transpose() }
-    fun rotateCells90(height: Int): Map<Position, C> = cells.mapKeys { (pos, _) -> pos.rotate90(height) }
+
+    open fun rotate90(): OpenGrid<C> = OpenGrid(rotateCells90(bounds.rowRange.last + 1), empty)
+    fun rotateCells90(height: Int): Map<Position, C> = cells.mapKeys { [pos, _] -> pos.rotate90(height) }
     fun rotateCells180(height: Int, width: Int): Map<Position, C> =
         cells.mapKeys { (pos, _) -> pos.rotate180(height, width) }
 
@@ -90,7 +92,7 @@ open class OpenGrid<C>(
 }
 
 private data class OpenGridLine<C>(
-    private val grid: Grid<C>, override val index: Int, private val cells: Map<Int, C>, private val empty: C
+    private val grid: Grid<C>, override val index: Int, private val cells: Map<Int, C>, private val empty: C,
 ) : GridLine<C> {
     override val isEmpty: Boolean get() = cells.all { it == empty }
     override fun cell(idx: Int): C = cells[idx] ?: empty
