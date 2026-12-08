@@ -7,6 +7,6 @@ settings:
   compose:
     enabled: true
   jvm:
-    mainClass: aoc2026.Day07Kt
+    mainClass: aoc2026.Day08Kt
   kotlin: 
     version: 2.5.0
