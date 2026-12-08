@@ -1,6 +1,9 @@
 package aoc2024
 
 import utils.*
+import utils.equation.plus
+import utils.equation.solve
+import utils.equation.times
 
 fun main() {
     val testInput = read2024("Day13_test")
