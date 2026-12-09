@@ -17,8 +17,9 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import utils.*
-import utils.Direction
+import utils.grid.*
+import utils.grid.Direction
+import utils.read2025
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.times
 

@@ -1,4 +1,4 @@
-package utils
+package utils.grid
 
 @JvmName("parseStringCellMap")
 fun <R : Any> parseCellMap(input: List<String>, cellConstruction: (Char) -> R?): Map<Position, R> =
@@ -28,11 +28,9 @@ open class OpenCharGrid(cells: Map<Position, Char>, final override val bounds: Z
     override fun transpose() = OpenCharGrid(transposeCells(), bounds, empty)
     override fun rotate90() = OpenCharGrid(rotateCells90(), bounds.swap(), empty)
     fun rotateCells90(): Map<Position, Char> = rotateCells90(height)
-    fun rotateCells180(): Map<Position, Char> = rotateCells180(height, width)
-    fun rotateCells270(): Map<Position, Char> = rotateCells270(width)
 }
 
-open class OpenGrid<C>(
+open class OpenGrid<C : Any>(
     val cells: Map<Position, C>, protected val empty: C, bounds: Bounds = DetectBounds(cells.keys),
 ) : AbstractGrid<C>(bounds) {
     constructor(cells: List<List<C>>, empty: C) : this(cells.flatMapIndexed { rowIndex: Int, rowData: List<C> ->
@@ -42,8 +40,10 @@ open class OpenGrid<C>(
     constructor(cells: Map<Position, C>, empty: C, height: Int, width: Int) :
             this(cells, empty, ZeroBasedBounds(height, width))
 
-    val rows get() = bounds.rowRange.asSequence().map { row(it) }
-    val columns get() = bounds.columnRange.asSequence().map { column(it) }
+    private val rowCount = bounds.rowRange.count()
+    private val columnCount = bounds.columnRange.count()
+    override val rows: Sequence<BoundedGridLine<C>> get() = bounds.rowRange.asSequence().map { row(it) }
+    override val columns: Sequence<BoundedGridLine<C>> get() = bounds.columnRange.asSequence().map { column(it) }
 
     private val cellsByRow: Map<Int, Map<Int, C>> by lazy {
         cells.entries.groupBy { it.key.row }.mapValues { (_, list) ->
@@ -56,29 +56,31 @@ open class OpenGrid<C>(
         }
     }
 
-    override fun row(r: Int): GridLine<C> =
-        if (bounds.hasRow(r)) OpenGridLine(this, r, cellsByRow[r] ?: emptyMap(), empty) else EmptyLine(r, empty)
+    override fun row(r: Int): BoundedGridLine<C> =
+        if (bounds.hasRow(r))
+            OpenGridLine(r, cellsByRow[r] ?: emptyMap(), empty, bounds.columnRange)
+        else
+            EmptyBoundedLine(r, empty, columnCount)
 
-    override fun column(c: Int) =
-        if (bounds.hasColumn(c)) OpenGridLine(this, c, cellsByColumn[c] ?: emptyMap(), empty) else EmptyLine(c, empty)
+    override fun column(c: Int): BoundedGridLine<C> =
+        if (bounds.hasColumn(c))
+            OpenGridLine(c, cellsByColumn[c] ?: emptyMap(), empty, bounds.rowRange)
+        else
+            EmptyBoundedLine(c, empty, rowCount)
 
     override fun cell(p: Position) = cells[p] ?: empty
     override fun cell(r: Int, c: Int) = cell(Position(r, c))
-    override fun findAll(predicate: Grid<C>.(C) -> Boolean): Map<Position, C> = cells.filterValues { predicate(it) }
+    override fun findAll(predicate: (C) -> Boolean): Map<Position, C> = cells.filterValues { predicate(it) }
 
-    override fun forEachNonEmpty(action: Grid<C>.(Position) -> Unit) = cells.forEach { (pos, _) -> action(pos) }
-    override fun countNonEmpty(predicate: Grid<C>.(Position) -> Boolean): Int =
+    override fun forEachNonEmpty(action: (Position) -> Unit) = cells.forEach { (pos, _) -> action(pos) }
+    override fun countNonEmpty(predicate: (Position) -> Boolean): Int =
         cells.count { (pos, _) -> predicate(pos) }
 
     override fun transpose() = OpenGrid(transposeCells(), empty)
     fun transposeCells(): Map<Position, C> = cells.mapKeys { (pos, _) -> pos.transpose() }
 
-    open fun rotate90(): OpenGrid<C> = OpenGrid(rotateCells90(bounds.rowRange.last + 1), empty)
+    override fun rotate90(): OpenGrid<C> = OpenGrid(rotateCells90(bounds.rowRange.last + 1), empty)
     fun rotateCells90(height: Int): Map<Position, C> = cells.mapKeys { [pos, _] -> pos.rotate90(height) }
-    fun rotateCells180(height: Int, width: Int): Map<Position, C> =
-        cells.mapKeys { (pos, _) -> pos.rotate180(height, width) }
-
-    fun rotateCells270(width: Int): Map<Position, C> = cells.mapKeys { (pos, _) -> pos.rotate270(width) }
 
     override fun toString() = buildString {
         bounds.rowRange.forEach { rowIndex ->
@@ -91,10 +93,11 @@ open class OpenGrid<C>(
     }
 }
 
-private data class OpenGridLine<C>(
-    private val grid: Grid<C>, override val index: Int, private val cells: Map<Int, C>, private val empty: C,
-) : GridLine<C> {
-    override val isEmpty: Boolean get() = cells.all { it == empty }
-    override fun cell(idx: Int): C = cells[idx] ?: empty
-    override fun findAll(predicate: Grid<C>.(C) -> Boolean): Map<Int, C> = cells.filterValues { grid.predicate(it) }
+private data class OpenGridLine<C : Any>(
+    override val index: Int, private val cellMap: Map<Int, C>, private val empty: C, private val range: IntRange,
+) : BoundedGridLine<C> {
+    override val isEmpty: Boolean get() = cellMap.all { it == empty }
+    override fun cell(idx: Int): C = cellMap[idx] ?: empty
+    override val cells: Sequence<C> get() = range.asSequence().map { cell(it) }
+    override fun findAll(predicate: (C) -> Boolean): Map<Int, C> = cellMap.filterValues { predicate(it) }
 }

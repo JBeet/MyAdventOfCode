@@ -1,6 +1,12 @@
 package aoc2024
 
 import utils.*
+import utils.grid.Direction
+import utils.grid.OpenCharGrid
+import utils.grid.Position
+import utils.grid.ZeroBasedBounds
+import utils.grid.calculateBounds
+import utils.grid.openCharCells
 
 fun main() {
     val testInput = read2024("Day15_test")

@@ -1,6 +1,10 @@
 package aoc2025
 
-import utils.*
+import utils.assertEquals
+import utils.combinationsOfSize
+import utils.grid.Position
+import utils.ints
+import utils.read2025
 
 fun main() {
     Day09().solve()

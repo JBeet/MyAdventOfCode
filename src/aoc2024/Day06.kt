@@ -1,6 +1,10 @@
 package aoc2024
 
-import utils.*
+import utils.grid.CharGrid
+import utils.grid.Direction
+import utils.grid.Position
+import utils.read2024
+import utils.verify
 
 fun main() {
     val testInput = read2024("Day06_test")
@@ -11,8 +15,8 @@ fun main() {
     println(Day06(input).part2())
 }
 
-class Day06(private val grid: FilledCharGrid) {
-    constructor(input: String) : this(FilledCharGrid(input.lines()))
+class Day06(private val grid: CharGrid) {
+    constructor(input: String) : this(CharGrid(input.lines()))
 
     fun part1(): Int {
         val directionMap = findPath()
@@ -37,7 +41,7 @@ class Day06(private val grid: FilledCharGrid) {
         return map
     }
 
-    private fun FilledCharGrid.hasCycle(): Boolean {
+    private fun CharGrid.hasCycle(): Boolean {
         val map = mutableMapOf<Position, Set<Direction>>()
         var pos = find('^')
         var direction = Direction.N

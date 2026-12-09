@@ -1,11 +1,9 @@
-package utils
+package utils.grid
 
+import utils.naturalNumberInts
 import kotlin.math.abs
 
 data class Position(val row: Int, val column: Int) : Comparable<Position> {
-    val rowBefore: Sequence<Position> = (0..<column).asSequence().map { Position(row, it) }
-    val columnBefore: Sequence<Position> = (0..<row).asSequence().map { Position(it, column) }
-
     operator fun plus(term: Position) = Position(row + term.row, column + term.column)
     operator fun plus(term: Delta): Position = this + term.delta
     operator fun minus(term: Position) = Position(row - term.row, column - term.column)
@@ -15,9 +13,6 @@ data class Position(val row: Int, val column: Int) : Comparable<Position> {
     fun manhattanDistanceTo(o: Position) = abs(row - o.row) + abs(column - o.column)
     fun transpose(): Position = Position(column, row)
     fun rotate90(height: Int) = Position(column, height - 1 - row)
-    fun rotate180(height: Int, width: Int) = Position(height - 1 - row, width - 1 - column)
-    fun rotate270(width: Int) = Position(width - 1 - column, row)
-
     val neighbours4 get() = Direction.entries.map { this + it }
 
     override fun compareTo(other: Position): Int {
@@ -64,6 +59,29 @@ enum class Direction(override val delta: Position) : Delta {
             W -> N
         }
     val rotateCCW: Direction get() = -rotateCW
+
+    companion object {
+        fun charFor(directions: Set<*>): Char? =
+            when (directions) {
+                emptySet<Direction>() -> ' '
+                setOf(N) -> '╵'
+                setOf(E) -> '╶'
+                setOf(S) -> '╷'
+                setOf(W) -> '╴'
+                setOf(N, E) -> '└'
+                setOf(N, S) -> '│'
+                setOf(N, W) -> '┘'
+                setOf(E, S) -> '┌'
+                setOf(E, W) -> '─'
+                setOf(S, W) -> '┐'
+                setOf(N, E, S) -> '├'
+                setOf(N, E, W) -> '┴'
+                setOf(N, S, W) -> '┤'
+                setOf(E, S, W) -> '┬'
+                setOf(N, E, S, W) -> '┼'
+                else -> null
+            }
+    }
 }
 
 val directions = Direction.entries

@@ -1,6 +1,11 @@
 package aoc2025
 
-import utils.*
+import utils.assertEquals
+import utils.grid.CharGrid
+import utils.grid.Direction8
+import utils.grid.Grid
+import utils.grid.Position
+import utils.read2025
 
 fun main() {
     Day04().solve()
@@ -16,7 +21,7 @@ class Day04 {
         println(part2(input))
     }
 
-    private fun part1(input: String): Int = CharGrid(input).countNonEmpty { canBeRemoved(it) }
+    private fun part1(input: String): Int = CharGrid(input).run { countNonEmpty { canBeRemoved(it) } }
 
     private fun Grid<Char>.canBeRemoved(position: Position): Boolean =
         Direction8.entries.map { position + it }.count { this[it] == '@' } < 4

@@ -41,9 +41,15 @@ fun List<String>.transpose(): List<String> = (0..<maxOf { it.length }).map { thi
 fun List<String>.column(c: Int): String =
     buildString { this@column.forEach { s -> append(if (c < s.length) s[c] else ' ') } }
 
+@JvmName("rotateStrings")
+fun List<String>.rotate90(): List<String> = (0..<maxOf { it.length }).map { this.column(it).reversed() }
+
 @JvmName("transposeLists")
 fun <T> List<List<T>>.transpose(): List<List<T>> = this[0].indices.map { this.column(it) }
 fun <T> List<List<T>>.column(c: Int): List<T> = map { it[c] }
+
+@JvmName("rotateLists")
+fun <T> List<List<T>>.rotate90(): List<List<T>> = this[0].indices.map { this.column(it).reversed() }
 
 fun <T> List<T>.splitBy(splitter: (T) -> Boolean): Sequence<List<T>> = sequence {
     val cur = mutableListOf<T>()

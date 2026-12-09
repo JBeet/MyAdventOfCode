@@ -1,5 +1,9 @@
 package utils
 
+import utils.grid.CharGrid
+import utils.grid.Position
+import utils.grid.continuousAreas
+
 fun main() {
     val combinations = listOf(1, 3, 6).combinations().toSet()
     assertEquals(

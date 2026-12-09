@@ -1,10 +1,11 @@
-package utils
+package utils.grid
 
 interface Bounds {
     val rowRange: IntRange
     val columnRange: IntRange
     fun hasRow(r: Int): Boolean
     fun hasColumn(c: Int): Boolean
+    val cellCount: Int get() = rowRange.count() * columnRange.count()
     operator fun contains(p: Position): Boolean = hasRow(p.row) && hasColumn(p.column)
 }
 
@@ -26,5 +27,6 @@ data class ZeroBasedBounds(val height: Int, val width: Int) : Bounds {
     override val columnRange: IntRange = (0..<width)
     override fun hasRow(r: Int): Boolean = r in rowRange
     override fun hasColumn(c: Int): Boolean = c in columnRange
+    override val cellCount: Int = width * height
     fun swap(): ZeroBasedBounds = ZeroBasedBounds(width, height)
 }

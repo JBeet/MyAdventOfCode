@@ -1,7 +1,13 @@
 package aoc2026
 
+import utils.grid.Direction
+import utils.grid.Position
 import utils.assertEquals
+import utils.grid.Delta
+import utils.grid.GridCell
+import utils.grid.MutableFilledGrid
 import utils.read2026
+import java.util.EnumSet
 
 fun main() {
     val testInput = read2026("Day09_test")
@@ -15,42 +21,42 @@ fun main() {
     println(problem.part2())
 }
 
-enum class Tile(val ch: Char, val baseCost: Int) {
+private enum class Tile(val ch: Char, val baseCost: Int) : GridCell {
     Obstruction('#', 0), Damaged('.', 0), Vertical('|', 2), Horizontal('-', 3),
     BelowLeft('7', 7), BelowRight('F', 5), AboveLeft('J', 13), AboveRight('L', 11);
 
-    val hasBelow: Boolean get() = this == Vertical || this == BelowLeft || this == BelowRight
-    val hasAbove: Boolean get() = this == Vertical || this == AboveLeft || this == AboveRight
-    val hasLeft: Boolean get() = this == Horizontal || this == AboveLeft || this == BelowLeft
-    val hasRight: Boolean get() = this == Horizontal || this == AboveRight || this == BelowRight
+    val connections: Set<Direction>
+        get() = when (this) {
+            Obstruction -> emptySet()
+            Damaged -> error("No connections known for damaged")
+            Vertical -> setOf(Direction.N, Direction.S)
+            Horizontal -> setOf(Direction.E, Direction.W)
+            BelowLeft -> setOf(Direction.S, Direction.W)
+            BelowRight -> setOf(Direction.S, Direction.E)
+            AboveLeft -> setOf(Direction.N, Direction.W)
+            AboveRight -> setOf(Direction.N, Direction.E)
+        }
+    override val directions: Set<Delta>
+        get() = if (this == Damaged) emptySet() else connections
 
-    val blocksBelow: Boolean get() = this == Obstruction || this == Horizontal || this == AboveLeft || this == AboveRight
-    val blocksAbove: Boolean get() = this == Obstruction || this == Horizontal || this == BelowLeft || this == BelowRight
-    val blocksLeft: Boolean get() = this == Obstruction || this == Vertical || this == BelowRight || this == AboveRight
-    val blocksRight: Boolean get() = this == Obstruction || this == Vertical || this == AboveLeft || this == BelowLeft
+    override fun toString(): String = ch.toString()
 
     companion object {
-        fun parse(ch: Char): Tile = when (ch) {
-            '#' -> Obstruction
-            '.' -> Damaged
-            '|' -> Vertical
-            '-' -> Horizontal
-            '7' -> BelowLeft
-            'F' -> BelowRight
-            'J' -> AboveLeft
-            'L' -> AboveRight
-            else -> throw IllegalArgumentException("Invalid tile: $ch")
-        }
+        fun parse(ch: Char): Tile = Tile.entries.first { it.ch == ch }
     }
 }
 
-private class Day09(private val grid: List<MutableList<Tile>>) {
-    constructor(s: String) : this(s.lines().map { line ->
-        line.mapTo(mutableListOf()) { Tile.parse(it) }
-    })
+private val validTiles = EnumSet.of(
+    Tile.Vertical, Tile.Horizontal, Tile.BelowLeft, Tile.BelowRight, Tile.AboveLeft, Tile.AboveRight
+)
 
-    private val obstructionCount = grid.sumOf { row -> row.count { tile -> tile == Tile.Obstruction } }
-    private val singleLoopLength = (grid.size * grid[0].size) - obstructionCount
+private class Day09(private val grid: MutableFilledGrid<Tile>) {
+    constructor(s: String) : this(MutableFilledGrid(s.lines().map { line ->
+        line.mapTo(mutableListOf()) { Tile.parse(it) }
+    }, Tile.Obstruction))
+
+    private val obstructionCount = grid.countAll(Tile.Obstruction)
+    private val singleLoopLength = grid.cellCount - obstructionCount
 
     fun part1(): Long {
         fillKnown()
@@ -59,121 +65,79 @@ private class Day09(private val grid: List<MutableList<Tile>>) {
     }
 
     private fun printGrid() {
-        grid.forEach { row -> println(row.joinToString("") { tile -> tile.ch.toString() }) }
+        println(grid)
     }
 
     fun part2(): Long {
-        val filled = fillSingleLoopFrom(0, 0)
+        val filled = fillSingleLoopFrom(Position.zero)
 //        printGrid()
         check(filled) { "Board not filled!!!" }
         return calculateCost()
     }
 
-    private fun fillSingleLoopFrom(r: Int, c: Int): Boolean {
-        if (r >= grid.size) return true
-        if (c >= grid[r].size) return fillSingleLoopFrom(r + 1, 0)
-        if (grid[r][c] != Tile.Damaged) return fillSingleLoopFrom(r, c + 1)
+    private fun fillSingleLoopFrom(pos: Position): Boolean = DeepRecursiveFunction { pos: Position ->
+        if (pos.row >= grid.height) return@DeepRecursiveFunction true
+        check(pos.column < grid.width)
+        if (grid[pos] != Tile.Damaged) return@DeepRecursiveFunction callRecursive(pos.next())
         for (tile in Tile.entries) {
-            if (impossibleTile(r, c, tile)) continue
-            grid[r][c] = tile
-            if (singleLoopPossible(r, c) && fillSingleLoopFrom(r, c + 1)) return true
-            grid[r][c] = Tile.Damaged
+            if (impossibleTile(pos, tile)) continue
+            grid[pos] = tile
+            if (singleLoopPossible(pos) && callRecursive(pos.next())) return@DeepRecursiveFunction true
+            grid[pos] = Tile.Damaged
         }
-        return false
-    }
+        return@DeepRecursiveFunction false
+    }(pos)
 
-    private fun singleLoopPossible(startR: Int, startC: Int): Boolean {
-        var curR = when (grid[startR][startC]) {
-            Tile.Obstruction -> error("Should not happen")
-            Tile.Damaged -> error("Should not happen")
-            Tile.Vertical -> startR - 1
-            Tile.Horizontal -> startR
-            Tile.BelowLeft -> startR + 1
-            Tile.BelowRight -> startR + 1
-            Tile.AboveLeft -> startR - 1
-            Tile.AboveRight -> startR - 1
-        }
-        var curC = if (grid[startR][startC] == Tile.Horizontal) startC - 1 else startC
-        var prevR = startR
-        var prevC = startC
+    fun Position.next(): Position = if (column >= grid.width - 1) Position(row + 1, 0) else Position(row, column + 1)
+
+    private fun singleLoopPossible(start: Position): Boolean {
+        var cur = start + grid[start].connections.first()
+        var prev = start
         var loopLength = 1
-        while (curR != startR || curC != startC) {
-            val [nextR, nextC] = when (grid[curR][curC]) {
-                Tile.Obstruction -> error("Should not happen")
-                Tile.Damaged -> return true
-                Tile.Vertical -> if (prevR == curR + 1) curR - 1 to curC else curR + 1 to curC
-                Tile.Horizontal -> if (prevC == curC + 1) curR to curC - 1 else curR to curC + 1
-                Tile.BelowLeft -> if (prevR == curR + 1) curR to curC - 1 else curR + 1 to curC
-                Tile.BelowRight -> if (prevR == curR + 1) curR to curC + 1 else curR + 1 to curC
-                Tile.AboveLeft -> if (prevR == curR - 1) curR to curC - 1 else curR - 1 to curC
-                Tile.AboveRight -> if (prevR == curR - 1) curR to curC + 1 else curR - 1 to curC
-            }
+        while (cur != start) {
+            val tile = grid[cur]
+            if (tile == Tile.Damaged) return true
+            val next = tile.connections.map { cur + it }.first { it != prev }
             loopLength++
-            prevR = curR
-            prevC = curC
-            curR = nextR
-            curC = nextC
+            prev = cur
+            cur = next
         }
         return loopLength == singleLoopLength
     }
 
-
-    private fun impossibleTile(r: Int, c: Int, tile: Tile): Boolean =
-        when (tile) {
-            Tile.Obstruction -> true
-            Tile.Damaged -> true
-            Tile.Vertical -> connectLeft(r, c) || connectRight(r, c) || blockedAbove(r, c) || blockedBelow(r, c)
-            Tile.Horizontal -> blockedLeft(r, c) || blockedRight(r, c) || connectAbove(r, c) || connectBelow(r, c)
-            Tile.BelowLeft -> blockedLeft(r, c) || connectRight(r, c) || connectAbove(r, c) || blockedBelow(r, c)
-            Tile.BelowRight -> connectLeft(r, c) || blockedRight(r, c) || connectAbove(r, c) || blockedBelow(r, c)
-            Tile.AboveLeft -> blockedLeft(r, c) || connectRight(r, c) || blockedAbove(r, c) || connectBelow(r, c)
-            Tile.AboveRight -> connectLeft(r, c) || blockedRight(r, c) || blockedAbove(r, c) || connectBelow(r, c)
+    private fun impossibleTile(pos: Position, tile: Tile): Boolean =
+        tile !in validTiles || Direction.entries.any { d ->
+            if (d in tile.connections) isBlocked(pos, d) else isConnected(pos, d)
         }
 
-    private fun calculateCost(): Long =
-        grid.indices.sumOf { r ->
-            val row = grid[r]
-            row.indices.sumOf { c ->
-                val positionFactor = 1L + r + (c * 1000)
-                row[c].baseCost * positionFactor
-            }
-        }
+    private fun isBlocked(pos: Position, d: Direction): Boolean =
+        grid[pos + d].let { tile -> tile != Tile.Damaged && -d !in tile.connections }
+
+    private fun isConnected(pos: Position, d: Direction): Boolean =
+        grid[pos + d].let { tile -> tile != Tile.Damaged && -d in tile.connections }
+
+    private fun calculateCost(): Long = grid.nonEmptyCells.sumOf { [pos, tile] ->
+        tile.baseCost * costFactor(pos)
+    }
+
+    private fun costFactor(pos: Position): Long = 1L + pos.row + (pos.column * 1000)
 
     private fun fillKnown() {
         do {
             var added = 0
-            for (r in grid.indices) {
-                val row = grid[r]
-                for (c in row.indices) {
-                    if (row[c] != Tile.Damaged) continue
-                    added++
-                    if (connectAbove(r, c) && connectBelow(r, c)) row[c] = Tile.Vertical
-                    else if (connectLeft(r, c) && connectRight(r, c)) row[c] = Tile.Horizontal
-                    else if (connectBelow(r, c) && connectLeft(r, c)) row[c] = Tile.BelowLeft
-                    else if (connectBelow(r, c) && connectRight(r, c)) row[c] = Tile.BelowRight
-                    else if (connectAbove(r, c) && connectLeft(r, c)) row[c] = Tile.AboveLeft
-                    else if (connectAbove(r, c) && connectRight(r, c)) row[c] = Tile.AboveRight
-                    else if (blockedLeft(r, c) && blockedRight(r, c)) row[c] = Tile.Vertical
-                    else if (blockedAbove(r, c) && blockedBelow(r, c)) row[c] = Tile.Horizontal
-                    else if (blockedAbove(r, c) && blockedRight(r, c)) row[c] = Tile.BelowLeft
-                    else if (blockedAbove(r, c) && blockedLeft(r, c)) row[c] = Tile.BelowRight
-                    else if (blockedBelow(r, c) && blockedRight(r, c)) row[c] = Tile.AboveLeft
-                    else if (blockedBelow(r, c) && blockedLeft(r, c)) row[c] = Tile.AboveRight
-                    else added--
-                }
+            grid.forEachWithEmpty { pos ->
+                if (grid[pos] != Tile.Damaged) return@forEachWithEmpty
+                val derived = deriveTile(pos) ?: return@forEachWithEmpty
+                grid[pos] = derived
+                added++
             }
         } while (added > 0)
     }
 
-    private fun connectBelow(r: Int, c: Int): Boolean = cell(r + 1, c).hasAbove
-    private fun connectAbove(r: Int, c: Int): Boolean = cell(r - 1, c).hasBelow
-    private fun connectLeft(r: Int, c: Int): Boolean = cell(r, c - 1).hasRight
-    private fun connectRight(r: Int, c: Int): Boolean = cell(r, c + 1).hasLeft
-    private fun blockedBelow(r: Int, c: Int): Boolean = cell(r + 1, c).blocksAbove
-    private fun blockedAbove(r: Int, c: Int): Boolean = cell(r - 1, c).blocksBelow
-    private fun blockedLeft(r: Int, c: Int): Boolean = cell(r, c - 1).blocksRight
-    private fun blockedRight(r: Int, c: Int): Boolean = cell(r, c + 1).blocksLeft
+    private val blocks =
+        validTiles.associateWith { tile -> Direction.entries - tile.connections } + (Tile.Obstruction to Direction.entries)
 
-    private fun cell(r: Int, c: Int): Tile =
-        if (r < 0 || r >= grid.size || c < 0 || c >= grid[0].size) Tile.Obstruction else grid[r][c]
+    private fun deriveTile(pos: Position): Tile? = validTiles.firstOrNull { tile ->
+        tile.connections.all { isConnected(pos, it) } || blocks.getValue(tile).all { isBlocked(pos, it) }
+    }
 }

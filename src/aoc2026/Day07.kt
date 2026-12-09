@@ -1,6 +1,6 @@
 package aoc2026
 
-import utils.Position
+import utils.grid.Position
 import utils.assertEquals
 import utils.equation.EquationBuilder
 import utils.equation.div

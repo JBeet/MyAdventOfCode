@@ -17,8 +17,13 @@ import androidx.compose.ui.window.application
 import aoc2025.Puzzle12.Shape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import utils.*
-import utils.Direction
+import utils.grid.CharGrid
+import utils.grid.Direction
+import utils.grid.Position
+import utils.ints
+import utils.intsOrZero
+import utils.paragraphs
+import utils.read2025
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.times
 
@@ -47,7 +52,7 @@ private fun mainCLI12(input: String) {
 }
 
 data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
-    data class Shape(private val spec: FilledCharGrid) {
+    data class Shape(private val spec: CharGrid) {
         val size = spec.nonEmptyCells.count()
         val orientations: Set<List<Position>> = buildOrientations(spec)
 
@@ -62,7 +67,7 @@ data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
         operator fun get(r: Int, c: Int): Boolean = spec[r, c] != '.'
 
         companion object {
-            private fun buildOrientations(spec: FilledCharGrid): Set<List<Position>> = buildSet {
+            private fun buildOrientations(spec: CharGrid): Set<List<Position>> = buildSet {
                 var s = spec
                 repeat(4) {
                     add(s.positions())
@@ -75,7 +80,7 @@ data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
                 }
             }
 
-            private fun FilledCharGrid.positions(): List<Position> {
+            private fun CharGrid.positions(): List<Position> {
                 val filledCells = nonEmptyCells.map { it.first }.toList()
                 check(filledCells.any { it.row == 0 })
                 val diff = filledCells.filter { it.row == 0 }.minBy { it.column }
@@ -103,7 +108,7 @@ data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
         }
 
         private fun parseShape(input: String): Shape =
-            Shape(FilledCharGrid(input.lines().drop(1)))
+            Shape(CharGrid(input.lines().drop(1)))
     }
 }
 
@@ -112,7 +117,7 @@ class Field(
     val width: Int,
     private val cells: IntArray,
     val emptyCellCount: Int,
-    private val currentIndicator: Int
+    private val currentIndicator: Int,
 ) {
     init {
         check(currentIndicator > 0) { "Indicator cannot be zero or negative: $currentIndicator" }

@@ -1,6 +1,11 @@
 package aoc2024
 
-import utils.*
+import utils.grid.CharGrid
+import utils.grid.Position
+import utils.grid.continuousAreas
+import utils.grid.directions
+import utils.read2024
+import utils.verify
 
 fun main() {
     val testInput = read2024("Day12_test")

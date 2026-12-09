@@ -47,7 +47,7 @@ object Day17 {
         val b: Long,
         val c: Long,
         val ip: Int,
-        val output: List<Int>
+        val output: List<Int>,
     ) {
         constructor(a: Long, b: Long, c: Long) : this(a, b, c, 0, emptyList())
 

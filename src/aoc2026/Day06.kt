@@ -1,6 +1,11 @@
 package aoc2026
 
-import utils.*
+import utils.grid.Direction
+import utils.grid.Direction8
+import utils.grid.OpenGrid
+import utils.grid.Position
+import utils.ints
+import utils.read2026
 
 fun main() {
     val testInput = read2026("Day06_test")

@@ -1,6 +1,6 @@
 package aoc2024
 
-import utils.CharGrid
+import utils.grid.CharGrid
 import utils.paragraphs
 import utils.read2024
 import utils.verify
@@ -40,8 +40,8 @@ object Day25 {
     }
 
     private fun Lock(charGrid: CharGrid): LockOrKey.Lock =
-        LockOrKey.Lock(charGrid.height, charGrid.columns.map { it.findAll('.').min() })
+        LockOrKey.Lock(charGrid.height, charGrid.columns.map { it.findAll('.').min() }.toList())
 
     private fun Key(charGrid: CharGrid): LockOrKey.Key =
-        LockOrKey.Key(charGrid.height, charGrid.columns.map { charGrid.height - it.findAll('#').min() })
+        LockOrKey.Key(charGrid.height, charGrid.columns.map { charGrid.height - it.findAll('#').min() }.toList())
 }

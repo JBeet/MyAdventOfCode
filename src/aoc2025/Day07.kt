@@ -1,7 +1,7 @@
 package aoc2025
 
-import utils.CharGrid
 import utils.assertEquals
+import utils.grid.CharGrid
 import utils.read2025
 
 fun main() {

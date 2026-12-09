@@ -1,6 +1,6 @@
-package utils
+package utils.grid
 
-abstract class AbstractGrid<C>(override val bounds: Bounds) : BoundedGrid<C> {
+abstract class AbstractGrid<C : Any>(override val bounds: Bounds) : BoundedGrid<C> {
     fun connections(pos: Position) = connections(pos, cell(pos))
     open fun connections(pos: Position, cell: C): Iterable<Position> = deltas(pos, cell).map { pos + it.delta }
     open fun deltas(pos: Position, cell: C): Collection<Delta> =
@@ -10,7 +10,7 @@ abstract class AbstractGrid<C>(override val bounds: Bounds) : BoundedGrid<C> {
         startingPosition: Position,
         shouldContinue: (Position, Position) -> Boolean = { prevPosition, nextPosition ->
             get(prevPosition) == get(nextPosition)
-        }
+        },
     ): Set<Position> {
         val visited = mutableSetOf<Position>()
         val traverse = DeepRecursiveFunction<Position, Unit> { currentPosition ->
@@ -60,26 +60,6 @@ abstract class AbstractGrid<C>(override val bounds: Bounds) : BoundedGrid<C> {
 
     open fun cellAsString(pos: Position, cell: C): String = when (connections(pos, cell).toSet()) {
         emptySet<Direction>() -> cell.toString()
-        else -> charFor(deltas(pos, cell).toSet())?.toString() ?: cell.toString()
-    }
-
-    private fun charFor(directions: Set<Delta>): Char? = when (directions) {
-        emptySet<Direction>() -> ' '
-        setOf(Direction.N) -> '╵'
-        setOf(Direction.E) -> '╶'
-        setOf(Direction.S) -> '╷'
-        setOf(Direction.W) -> '╴'
-        setOf(Direction.N, Direction.E) -> '└'
-        setOf(Direction.N, Direction.S) -> '│'
-        setOf(Direction.N, Direction.W) -> '┘'
-        setOf(Direction.E, Direction.S) -> '┌'
-        setOf(Direction.E, Direction.W) -> '─'
-        setOf(Direction.S, Direction.W) -> '┐'
-        setOf(Direction.N, Direction.E, Direction.S) -> '├'
-        setOf(Direction.N, Direction.E, Direction.W) -> '┴'
-        setOf(Direction.N, Direction.S, Direction.W) -> '┤'
-        setOf(Direction.E, Direction.S, Direction.W) -> '┬'
-        setOf(Direction.N, Direction.E, Direction.S, Direction.W) -> '┼'
-        else -> null
+        else -> Direction.charFor(deltas(pos, cell).toSet())?.toString() ?: cell.toString()
     }
 }

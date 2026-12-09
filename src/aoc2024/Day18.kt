@@ -1,6 +1,10 @@
 package aoc2024
 
 import utils.*
+import utils.grid.Direction
+import utils.grid.OpenGrid
+import utils.grid.Position
+import utils.grid.ZeroBasedBounds
 import kotlin.time.measureTime
 
 fun main() {

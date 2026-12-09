@@ -1,7 +1,7 @@
 package aoc2024
 
-import utils.CharGrid
-import utils.Position
+import utils.grid.CharGrid
+import utils.grid.Position
 import utils.read2024
 import utils.verify
 
