@@ -16,7 +16,7 @@ fun main() {
     println(Day16.part2(input))
 }
 
-object Day16 {
+private object Day16 {
     data class Step(val position: Position, val direction: Direction)
 
     fun part1(input: String): Int {

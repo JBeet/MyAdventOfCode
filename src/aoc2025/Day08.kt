@@ -11,7 +11,7 @@ fun main() {
     Day08().solve()
 }
 
-class Day08 {
+private class Day08 {
     fun solve() {
         val testInput = read2025("Day08_test")
         assertEquals(40, part1(testInput, 10))

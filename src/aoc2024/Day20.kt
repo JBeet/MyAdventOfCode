@@ -15,7 +15,7 @@ fun main() {
     println(Day20(input).part2(100))
 }
 
-class Day20(val grid: CharGrid) {
+private class Day20(val grid: CharGrid) {
     constructor(input: String) : this(CharGrid(input))
 
     fun part1(minSaving: Int): Int {

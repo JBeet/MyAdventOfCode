@@ -15,7 +15,7 @@ fun main() {
     println(Day06(input).part2())
 }
 
-class Day06(private val grid: CharGrid) {
+private class Day06(private val grid: CharGrid) {
     constructor(input: String) : this(CharGrid(input.lines()))
 
     fun part1(): Int {

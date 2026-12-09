@@ -1,10 +1,12 @@
 package aoc2024
 
-import utils.*
 import utils.grid.Direction
 import utils.grid.OpenGrid
 import utils.grid.Position
 import utils.grid.ZeroBasedBounds
+import utils.intsOrZero
+import utils.read2024
+import utils.verify
 import kotlin.time.measureTime
 
 fun main() {
@@ -18,7 +20,7 @@ fun main() {
     println(Day18.part2(input, 71))
 }
 
-object Day18 {
+private object Day18 {
     fun part1(input: String, time: Int, size: Int): Long {
         val positions: List<Position> = input.lines().map { it.intsOrZero() }.map { (x, y) -> Position(y, x) }
         val grid = ByteGrid(positions.take(time), size, size)

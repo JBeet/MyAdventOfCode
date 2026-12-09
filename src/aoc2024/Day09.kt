@@ -28,7 +28,7 @@ sealed interface DiskBlock {
     }
 }
 
-class Day09(private val input: String) {
+private class Day09(private val input: String) {
     fun part1(): Long {
         val spec = parse()
         val list = createList(spec)

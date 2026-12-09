@@ -6,7 +6,7 @@ fun main() {
     Day10().solve()
 }
 
-class Day10 {
+private class Day10 {
     fun solve() {
         val testInput = read2025("Day10_test")
         assertEquals(7, part1(testInput))
@@ -50,7 +50,7 @@ class Day10 {
         val joltageRemaining: List<Int>,
         val totalPresses: Long,
         val knownPresses: Map<Button, Int>,
-        val previousJoltageToSolve: Int
+        val previousJoltageToSolve: Int,
     ) {
         companion object Companion {
             private val buttonsByJoltageIndex = cached { buttons: Set<Button> ->

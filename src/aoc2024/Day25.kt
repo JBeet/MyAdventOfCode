@@ -13,7 +13,7 @@ fun main() {
     println(Day25.part1(input))
 }
 
-object Day25 {
+private object Day25 {
     fun part1(input: String): Int {
         val locksAndKeys = input.paragraphs().map { LockOrKey(CharGrid(it)) }
         val locks = locksAndKeys.filterIsInstance<LockOrKey.Lock>()

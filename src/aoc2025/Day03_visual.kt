@@ -61,7 +61,7 @@ sealed interface Puzzle03Solver {
         val parts: List<BankSolver>,
         val active: BankSolver,
         val total: Long,
-        val completed: List<WhiteboardRow.BankCompleted>
+        val completed: List<WhiteboardRow.BankCompleted>,
     ) : Puzzle03Solver {
         constructor(parts: List<BankSolver>) : this(parts.drop(1), parts[0], 0, emptyList())
 
@@ -84,7 +84,7 @@ sealed interface Puzzle03Solver {
     }
 
     data class Completed(
-        override val outputSize: Int, val total: Long, val completed: List<WhiteboardRow.BankCompleted>
+        override val outputSize: Int, val total: Long, val completed: List<WhiteboardRow.BankCompleted>,
     ) : Puzzle03Solver {
         override val activeBank: Bank? = null
         override val isFinished: Boolean = true
@@ -153,7 +153,7 @@ sealed interface BankSolver {
         override val bank: Bank,
         override val outputSize: Int,
         override val items: List<WhiteboardRow.Partial>,
-        val index: Int
+        val index: Int,
     ) : BankSolver {
         init {
             check(items.size == minOf(index, outputSize)) {
@@ -201,7 +201,7 @@ sealed interface BankSolver {
         override val bank: Bank,
         override val outputSize: Int,
         override val items: List<WhiteboardRow.Partial>,
-        val index: Int
+        val index: Int,
     ) : BankSolver {
         init {
             check(items.size == minOf(index + 1, outputSize)) {
@@ -232,7 +232,7 @@ sealed interface BankSolver {
     data class Completed(
         override val bank: Bank,
         override val outputSize: Int,
-        val solution: WhiteboardRow.BankCompleted
+        val solution: WhiteboardRow.BankCompleted,
     ) : BankSolver {
         val value: Long get() = solution.value
         override val items: List<WhiteboardRow> = listOf(solution)

@@ -16,7 +16,7 @@ fun main() {
     println(Day12(input).part2())
 }
 
-class Day12(val grid: CharGrid) {
+private class Day12(val grid: CharGrid) {
     constructor(input: String) : this(CharGrid(input))
 
     private val regions = grid.nonEmptyCells.groupBy({ it.second }, { it.first }).flatMap { (_, positions) ->
@@ -28,7 +28,7 @@ class Day12(val grid: CharGrid) {
     override fun toString(): String = grid.toString()
 }
 
-class Region(private val positions: Collection<Position>) {
+private class Region(private val positions: Collection<Position>) {
     private val area = positions.size
     private val perimeter = positions.sumOf { p -> p.neighbours4.count { n -> n !in positions } }
     val regularPrice = area * perimeter

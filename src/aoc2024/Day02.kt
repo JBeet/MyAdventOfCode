@@ -13,7 +13,7 @@ fun main() {
     println(Day02.part2(input))
 }
 
-object Day02 {
+private object Day02 {
     fun part1(input: String): Int = input.intLists().count { it.isSafe() }
     fun part2(input: String) =
         input.intLists().count { original -> original.isSafe() || dampened(original).any { it.isSafe() } }

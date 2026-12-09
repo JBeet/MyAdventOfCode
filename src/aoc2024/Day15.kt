@@ -1,12 +1,9 @@
 package aoc2024
 
-import utils.*
-import utils.grid.Direction
-import utils.grid.OpenCharGrid
-import utils.grid.Position
-import utils.grid.ZeroBasedBounds
-import utils.grid.calculateBounds
-import utils.grid.openCharCells
+import utils.grid.*
+import utils.paragraphs
+import utils.read2024
+import utils.verify
 
 fun main() {
     val testInput = read2024("Day15_test")
@@ -17,7 +14,7 @@ fun main() {
     println(Day15.part2(input))
 }
 
-object Day15 {
+private object Day15 {
     fun part1(input: String): Int {
         val (grid, moves) = parse(input)
         val result = moves.fold(grid) { g, ch -> g.applyMove(ch) }

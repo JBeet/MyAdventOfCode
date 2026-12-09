@@ -51,7 +51,7 @@ private fun mainCLI12(input: String) {
     println("Solved $solveCount of $regionCount regions")
 }
 
-data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
+private data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
     data class Shape(private val spec: CharGrid) {
         val size = spec.nonEmptyCells.count()
         val orientations: Set<List<Position>> = buildOrientations(spec)
@@ -112,7 +112,7 @@ data class Puzzle12(val shapes: List<Shape>, val regions: List<Region>) {
     }
 }
 
-class Field(
+private class Field(
     val height: Int,
     val width: Int,
     private val cells: IntArray,
@@ -191,13 +191,13 @@ private fun colorForIndicator(indicator: Int): Color =
     else
         Color.hsl(((217 * indicator) % 360).toFloat(), 1f, 0.5f)
 
-data class RegionStep(
+private data class RegionStep(
     val puzzle: Puzzle12,
     val regionIndex: Int,
     val field: Field,
     val quantitiesByShape: Map<Shape, Int>,
     val cellsToFill: Int = quantitiesByShape.entries.sumOf { it.key.size * it.value },
-    val originalQuantities: Map<Shape, Int> = quantitiesByShape
+    val originalQuantities: Map<Shape, Int> = quantitiesByShape,
 ) {
     fun impossible(currentPosition: Position): Boolean =
         cellsToFill > field.countEmptyCellsAfter(currentPosition)
@@ -227,7 +227,7 @@ data class RegionStep(
     fun nextPositions(position: Position): List<Position> = field.nextPositions(position, 5)
 }
 
-sealed class Puzzle12Solver(val puzzle: Puzzle12, val regionIndex: Int) {
+private sealed class Puzzle12Solver(val puzzle: Puzzle12, val regionIndex: Int) {
     abstract fun next(): Puzzle12Solver
     val delay: Int = 1
     abstract val isFinished: Boolean
@@ -275,7 +275,7 @@ sealed class Puzzle12Solver(val puzzle: Puzzle12, val regionIndex: Int) {
         override fun currentQuantity(shape: Shape): Int = base.quantitiesByShape.getOrDefault(shape, 0)
     }
 
-    class StartCell(base: RegionStep, private val position: Position, private val failed: Puzzle12Solver) :
+    private class StartCell(base: RegionStep, private val position: Position, private val failed: Puzzle12Solver) :
         RegionSolver(base) {
         private val orientations = base.orientationsToTry(position)
         override fun next(): Puzzle12Solver =
@@ -319,10 +319,10 @@ sealed class Puzzle12Solver(val puzzle: Puzzle12, val regionIndex: Int) {
     }
 }
 
-val Puzzle12Solver.totalShapeSize: Int get() = shapes.sumOf { it.size * originalQuantity(it) }
-val Puzzle12Solver.remainingShapeSize: Int get() = shapes.sumOf { it.size * currentQuantity(it) }
-val Puzzle12.Region.sizeText: String get() = "" + width + "x" + length + " = " + width * length
-val Puzzle12Solver.fieldSizeText: String get() = region.sizeText
+private val Puzzle12Solver.totalShapeSize: Int get() = shapes.sumOf { it.size * originalQuantity(it) }
+private val Puzzle12Solver.remainingShapeSize: Int get() = shapes.sumOf { it.size * currentQuantity(it) }
+private val Puzzle12.Region.sizeText: String get() = "" + width + "x" + length + " = " + width * length
+private val Puzzle12Solver.fieldSizeText: String get() = region.sizeText
 
 fun mainGUI12(input: String) = application {
     val puzzle = Puzzle12.parse(input)

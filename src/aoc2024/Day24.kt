@@ -14,7 +14,7 @@ fun main() {
 
 }
 
-object Day24 {
+private object Day24 {
     sealed interface Wire {
         data class Input(val prefix: String, val index: Int, val name: String) : Wire, Comparable<Input> {
             override fun compareTo(other: Input): Int {

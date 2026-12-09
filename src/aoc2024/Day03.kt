@@ -12,7 +12,7 @@ fun main() {
     println(Day03.part2(input))
 }
 
-object Day03 {
+private object Day03 {
     fun part1(input: String): Int = Regex("""mul\((\d{1,3}),(\d{1,3})\)""").findAll(input).map { it.destructured }
         .sumOf { (a, b) -> a.toInt() * b.toInt() }
 

@@ -11,7 +11,7 @@ fun main() {
     println(Day05(input).part2())
 }
 
-class Day05(private val orderRules: List<Pair<String, String>>, private val updates: List<List<String>>) {
+private class Day05(private val orderRules: List<Pair<String, String>>, private val updates: List<List<String>>) {
     constructor(input: String) : this(input.lines())
     constructor(input: List<String>) : this(
         input.sublistBefore("").map { it.split('|') }.map { (before, after) -> before to after },

@@ -16,7 +16,7 @@ fun main() {
     println(Day21.part2(input))
 }
 
-object Day21 {
+private object Day21 {
     enum class Directional {
         UP, RIGHT, DOWN, LEFT, ACTION;
 

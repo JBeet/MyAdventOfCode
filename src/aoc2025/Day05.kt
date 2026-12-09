@@ -9,7 +9,7 @@ fun main() {
     Day05().solve()
 }
 
-class Day05 {
+private class Day05 {
     fun solve() {
         val testInput = read2025("Day05_test")
         assertEquals(3, part1(testInput))

@@ -32,7 +32,7 @@ fun main() {
     }.let { println("Time: $it total, is " + (it / repeats) + " per call") }
 }
 
-object Day02WithStateEnum {
+private object Day02WithStateEnum {
     fun part1(input: String): Int =
         input.intLists().count { list -> list.allStates().all { it.isValidPart1 } }
 

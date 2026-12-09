@@ -19,7 +19,7 @@ fun main() {
 
 private fun String.charList() = toCharArray().toList()
 
-class Day04(private val grid: List<List<Char>>) {
+private class Day04(private val grid: List<List<Char>>) {
     constructor(input: String) : this(input.lines().filter { it.isNotBlank() }.map { it.charList() })
 
     fun part1(): Int =

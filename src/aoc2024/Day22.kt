@@ -14,7 +14,7 @@ fun main() {
     println(Day22.part2(input))
 }
 
-object Day22 {
+private object Day22 {
     fun part1(input: String): Long =
         input.longs().sumOf { secretNumbers(it).take(2001).last() }
 

@@ -17,7 +17,7 @@ fun main() {
     println(Day13.part2(input))
 }
 
-object Day13 {
+private object Day13 {
     fun Puzzle13(s: String): Puzzle13 {
         val (sA, sB, sP) = s.lines()
         val (aX, aY) = sA.longs()
@@ -31,7 +31,7 @@ object Day13 {
     fun part2(input: String) = parse(input).map { it.part2() }.sumOf { it.minCost ?: 0 }
 }
 
-data class Puzzle13(val aX: Long, val aY: Long, val bX: Long, val bY: Long, val pX: Long, val pY: Long) {
+private data class Puzzle13(val aX: Long, val aY: Long, val bX: Long, val bY: Long, val pX: Long, val pY: Long) {
     private val solution = solve {
         variable("a") * aX + variable("b") * bX eq pX
         variable("a") * aY + variable("b") * bY eq pY

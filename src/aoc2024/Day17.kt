@@ -15,7 +15,7 @@ fun main() {
     println(Day17.part2(input))
 }
 
-object Day17 {
+private object Day17 {
     fun part1(input: String): String {
         val (sRegisters, sProgram) = input.paragraphs()
         val (a, b, c) = sRegisters.lines().map { it.longsOrZero().first() }
