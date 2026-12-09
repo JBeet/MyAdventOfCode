@@ -93,8 +93,7 @@ private class Day09(private val grid: List<MutableList<Tile>>) {
             Tile.AboveLeft -> startR - 1
             Tile.AboveRight -> startR - 1
         }
-        var curC = if (grid[startR][startC] == Tile.Horizontal) startC - 1
-        else startC
+        var curC = if (grid[startR][startC] == Tile.Horizontal) startC - 1 else startC
         var prevR = startR
         var prevC = startC
         var loopLength = 1
