@@ -9,6 +9,7 @@ import utils.grid.CharGrid
 import utils.grid.Direction
 import utils.grid.Position
 import utils.read2026
+import java.util.*
 
 fun main() {
     val testInput = read2026("Day10_test")
@@ -56,23 +57,23 @@ private class Day10(val regions: List<CharGrid>) {
 
         private fun findPath(robot: Position, shelter: Position): Path {
             val visited = mutableSetOf<Position>()
-            val queue = mutableMapOf(robot to emptyList<Direction>())
+            val queue = PriorityQueue<Pair<Position, List<Direction>>>(compareBy { it.second.size })
+            queue.add(robot to emptyList())
             while (queue.isNotEmpty()) {
-                val [position, path] = queue.entries.takeMin(compareBy { it.value.size })
+                val [position, path] = queue.remove()
                 if (position == shelter) return Path.Found(path)
                 if (!visited.add(position)) continue
                 Direction.entries.forEach { d ->
                     val next = position + d
                     if (region[next] != '#' && next !in visited)
-                        queue.putIfAbsent(position + d, path + d)
+                        queue.add(position + d to path + d)
                 }
             }
             return Path.Impossible
         }
 
-        private data class Step(val distanceTravelled: Int, val minimalRemainingDistance: Int) : Comparable<Step> {
-            val minimalTotalDistance: Int get() = distanceTravelled + minimalRemainingDistance
-            override fun compareTo(other: Step): Int = minimalTotalDistance.compareTo(other.minimalTotalDistance)
+        private data class Step(val positions: List<Position>, val currentLength: Int, val minimalRemaining: Int) {
+            val minimalTotalLength: Int get() = currentLength + minimalRemaining
         }
 
         fun solvePart2(): Int {
@@ -90,23 +91,18 @@ private class Day10(val regions: List<CharGrid>) {
                 }
 
             val visited = mutableSetOf<List<Position>>()
-            val queue = mutableMapOf(robots to Step(0, 0))
+            val queue = PriorityQueue<Step>(compareBy { it.minimalTotalLength })
+            queue.add(Step(robots, 0, 0))
             while (queue.isNotEmpty()) {
-                val [positions, step] = queue.entries.takeMin(compareBy { it.value })
-                if (positions == sheltersInOrder) return step.distanceTravelled
+                (val positions, val currentLength) = queue.remove()
+                if (positions == sheltersInOrder) return currentLength
                 if (!visited.add(positions)) continue
                 Direction.entries.forEach { d ->
                     val nextPositions = positions.map { pos ->
                         (pos + d).takeUnless { region[it] == '#' } ?: pos
                     }
                     if (nextPositions !in visited)
-                        queue.compute(nextPositions) { _, oldValue ->
-                            val newDistance = step.distanceTravelled + 1
-                            if (oldValue == null || oldValue.distanceTravelled > newDistance)
-                                Step(newDistance, minimalRemainingDistance(nextPositions))
-                            else
-                                oldValue
-                        }
+                        queue.add(Step(nextPositions, currentLength + 1, minimalRemainingDistance(nextPositions)))
                 }
             }
             error("No solution")
@@ -123,5 +119,3 @@ private class Day10(val regions: List<CharGrid>) {
             .reduce { a, b -> a * b }
     }
 }
-
-private fun <E> MutableCollection<E>.takeMin(comparator: Comparator<E>): E = minWith(comparator).also { remove(it) }
