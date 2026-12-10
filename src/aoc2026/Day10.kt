@@ -81,17 +81,13 @@ private class Day10(val regions: List<CharGrid>) {
                 shelters.single { shelter -> findPath(robot, shelter) is Path.Found }
             }
 
-            val remainingPaths = mutableMapOf<Pair<Int, Position>, Map<Direction, Int>>()
-            fun remainingPath(index: Int, position: Position): Map<Direction, Int> =
-                remainingPaths.getOrPut(index to position) {
-                    (findPath(position, sheltersInOrder[index]) as Path.Found).path.groupingBy { it }.eachCount()
-                }
-
+            val remainingDistances = mutableMapOf<Pair<Int, Position>, Int>()
             fun minimalRemainingDistance(nextPositions: List<Position>): Int =
-                nextPositions.flatMapIndexed { index, position -> remainingPath(index, position).entries }
-                    .groupingBy { it.key }
-                    .reduce { _, a, b -> if (a.value > b.value) a else b }
-                    .values.sumOf { e -> e.value }
+                nextPositions.withIndex().maxOf { [index, value] ->
+                    remainingDistances.getOrPut(index to value) {
+                        (findPath(value, sheltersInOrder[index]) as Path.Found).length
+                    }
+                }
 
             val visited = mutableSetOf<List<Position>>()
             val queue = mutableMapOf(robots to Step(0, 0))
